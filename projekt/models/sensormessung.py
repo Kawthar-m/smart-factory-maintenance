@@ -1,48 +1,49 @@
 import math
 from models import validierung
-from datetime import datetime,timezone #mapping tabelle
+from datetime import datetime,timezone # Mapping tabelle
 
 class Sensormessung:
-   def __init__(self,maschinen_id,zeitstemple,betriebsstunden, luftemperatur,prozesstemperatur,drehzahl,drehmoment,werkzuegverschleiss):
+   def __init__(self,maschinen_id,zeitstempel,betriebsstunden, lufttemperatur,prozesstemperatur,drehzahl,drehmoment,werkzeugverschleiss):
       self.maschinen_id = validierung.pruefe_maschinen_id(maschinen_id)
+
+      zeitstempel = validierung.konvertiere_zeitstempel(zeitstempel)   #diese Methode soll in andere Schicht geschrieben
+      self.zeitstempel = validierung.pruefe_zeitstempel(zeitstempel)
+       
+      self.betriebsstunden = validierung.pruefe_nicht_negative_zahl(betriebsstunden,"Betriebsstunden") #operating_hours  float
       
-      self.zeitstemple = validierung.pruefe_zeittemple(zeitstemple)
       
-      validierung.pruefe_nicht_negative_zahl(betriebsstunden,"Betriebsstunden")  #operating_hours  float
-      self.betriebsstunden = betriebsstunden
+      self.lufttemperatur =validierung.pruefe_nicht_negative_zahl(lufttemperatur,"Lufttemperatur",null_erlaubt=False)         # in Kelvin 0k=-273,15 c
       
-      validierung.pruefe_nicht_negative_zahl(luftemperatur,"Lufttemperatur")
-      self.luftemperatur =luftemperatur             # in Kelvin 0k=-273c
+     
+      self.prozesstemperatur=  validierung.pruefe_nicht_negative_zahl(prozesstemperatur,"Prozesstemperatur",null_erlaubt=False)     # in Kelvin
       
-      validierung.pruefe_nicht_negative_zahl(prozesstemperatur,"Prozesstemperatur")
-      self.prozesstemperatur= prozesstemperatur     # in Kelvin
-      
-      validierung.pruefe_nicht_negative_zahl(drehzahl,"Drehzahl")   #  rotational_speed in U/min
-      self.drehzahl = drehzahl
+      self.drehzahl = validierung.pruefe_nicht_negative_zahl(drehzahl,"Drehzahl")   #  rotational_speed in U/min
+     
 
 
-      validierung.pruefe_nicht_negative_zahl(drehmoment,"Drehmoment")
-      self.drehmoment= drehmoment  # torque in Nm
+      self.drehmoment = validierung.pruefe_nicht_negative_zahl(drehmoment,"Drehmoment")  # torque in Nm
+      
                         
-      validierung.pruefe_nicht_negative_zahl(werkzuegverschleiss,"Werkzuegverschleiss") #  tool_wear   in Minuten
-      self.werkzuegverschleiss = werkzuegverschleiss
+      self.werkzeugverschleiss = validierung.pruefe_nicht_negative_zahl(werkzeugverschleiss,"Werkzuegverschleiss") #  tool_wear   in Minuten
+     
+
+
 
    def to_dict(self):
        return {
-         "Maschinen_id " :self.maschinen_id  ,           
-         " Zeittemple " :self.zeitstemple.isoformat(),                 
-         "Betriebsstunden" :self.betriebsstunden ,        
-         " Luftemperatur ":self.luftemperatur,           
-         " Prozesstemperatur ":self.prozesstemperatur ,  
-         " Drehzahl":self.drehzahl ,                     
-         " Drehmoment ":self.drehmoment ,                
-         "Werkzuegverschleiss":self.werkzuegverschleiss
+         "maschinen_id" :self.maschinen_id  ,           
+         "zeitstempel" :self.zeitstempel.isoformat(),                 
+         "betriebsstunden" :self.betriebsstunden ,        
+         "lufttemperatur":self.lufttemperatur,           
+         "prozesstemperatur":self.prozesstemperatur ,  
+         "drehzahl":self.drehzahl ,                     
+         "drehmoment":self.drehmoment ,                
+         "werkzeugverschleiß":self.werkzeugverschleiss
        }
  
-"""
-zeitprobe = datetime(2026,11,17) 
-ergebnis= Sensormessung.pruefe_zeittemple(zeitprobe)
-assert ergebnis==zeitprobe
-print(zeitprobe)
- """       
-      
+
+
+
+
+
+

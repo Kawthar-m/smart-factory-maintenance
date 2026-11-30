@@ -1,37 +1,72 @@
 import math
 from datetime import datetime
-
-def konvertiere_zeitstemple(eingabe):                                                      
-      print("eingabe",eingabe)                                 
-      zeitstemple = datetime.strptime(eingabe,"%Y.%m.%d %H:%M")
-      return zeitstemple     
+from zoneinfo import ZoneInfo
+ZEITZONE = ZoneInfo("Europe/Berlin")  #Konstante bestimmen 
+def konvertiere_zeitstempel(eingabe):                                                      
+      if  isinstance(eingabe,str):
+           eingabe = eingabe.strip()
+           formate =["%Y.%m.%d %H",
+                     "%Y.%m.%d %H:%M",
+                     "%Y.%m.%d %H:%M:%S"]
+           for format in formate:
+                try:
+                  eingabe = datetime.strptime(eingabe,format)
+                  break
+                except ValueError:
+                     continue
+                else:
+                    raise ValueError("Ungültiges Datumsformat")              
+      if  not isinstance(eingabe,datetime):
+           raise TypeError("Ungültiger Zeitstempel") 
+      if eingabe.tzinfo is None:
+           return eingabe.replace(tzinfo = ZEITZONE)                        
+      return  eingabe.astimezone(ZEITZONE)   
   
-                                                                                                        
-def pruefe_zeittemple(zeitstemple):                                                             
-       zeitstemple=konvertiere_zeitstemple(zeitstemple)                                            
-       if not isinstance(zeitstemple,datetime):                                                         
-           raise TypeError("Zeitstempel soll als nur als Datum_Uhrzeit und vollständige eingeschrieben")
-       #if zeittemple.tzinfo is None or zeittemple.utcoffset() is None:                                 
-        #   raise ValueError("Zeitstemple benötigt eine Zeitzone") 
+#zum Anzeigen bei Benutzeroberfläche:print(self.zeitstempel.strftime("%d.%m.%Y %H:%M:%S %Z"))                                                                                                         
+def pruefe_zeitstempel(zeitstempel): 
+       if not isinstance(zeitstempel,datetime):                                                         
+           raise TypeError("Zeitstempel muss vollständige als Datum und Uhrzeit angegeben werden")
+       if zeitstempel.tzinfo is None or zeitstempel.utcoffset() is None:                                 
+          raise ValueError("Zeitstempel benötigt eine Zeitzone") 
         
-       return zeitstemple
+       return zeitstempel
 
 
 def pruefe_maschinen_id(maschinen_id):                                                                      
     if not isinstance(maschinen_id,str):                       
-        raise TypeError("Maschinen_ID muss als Text sein")     
+        raise TypeError("Maschinen_ID muss Text sein")     
     if not maschinen_id.strip():                               
         raise ValueError ("Maschienen_ID darf nicht leer sein")
-    return maschinen_id.strip()   
+    return maschinen_id.strip().upper()   
 
 
-def pruefe_nicht_negative_zahl(wert,name):                                  
-        if isinstance(wert,bool) or not (wert,(int,float)): #reicht nur ein?
-            raise TypeError (f"{name} muss eine Zahl sein")                 
+def pruefe_nicht_negative_zahl(wert,name,null_erlaubt=True):                                  
+        if isinstance(wert,bool) or not isinstance(wert,(int,float)): #reicht nur ein?
+            raise TypeError (f"{name} muss eine Zahl sein")   
+        if not math.isfinite(wert):                          
+            raise ValueError (f"{name} muss endliche sein")          
         if wert<0:                                                          
             raise ValueError(f"{name} darf nicht negativ sein")             
-        if name == "Prozesstemperatur" or name == "Lufttemperatur":         
-            if wert == 0:                                                   
+        if not null_erlaubt and wert == 0:                                                   
                   raise ValueError(f"{name} darf nicht null sein")          
-        if not math.isfinite(wert):                                         
-            raise ValueError (f"{name} muss endliche sein")                 
+        return wert
+       
+def pruefe_vorfall(eingabe):
+     if  not isinstance(eingabe , str):
+           raise TypeError("Schreib Vorfall_type als Text")
+     if not eingabe.strip():                                      
+          raise ValueError("Vorfall_typ muss eingegebe werden.")  
+     eingabe = " ".join(eingabe.split()).casefold() 
+     return  eingabe                    #soll verbessert werden? 
+
+
+     
+def pruefe_techniker_notizen(eingabe):
+     if eingabe is None :
+          return "Keine Notizen vorhanden"            
+     if not isinstance(eingabe,str):
+          raise TypeError("Technikernotizen müssen Text sein")
+     if not eingabe.strip():
+          return "Keine Notizen vorhanden"
+     return eingabe.strip()
+      
