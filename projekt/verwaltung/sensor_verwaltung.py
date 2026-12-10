@@ -9,9 +9,14 @@ class Sensorverwaltung:
     def messung_hinzufuegen(self,neuSensormessung):
            if  not isinstance(neuSensormessung,Sensormessung):
                 raise TypeError ("Fehler bei der Eingabe" )
+           # Maschine überprüfen von Maschineverwaltung
+           #if non raise ValueError  
+              
            machine_id = neuSensormessung.maschinen_id
+
+
            if machine_id  in self.messungen_dict:  
-             self.messungen_dict[machine_id].append(neuSensormessung) 
+             self.messungen_dict[machine_id].append(neuSensormessung) #zu vorhandene Liste hinfügen
            else:
              self.messungen_dict[machine_id]=[neuSensormessung]  #neue Liste nizufügen
                 

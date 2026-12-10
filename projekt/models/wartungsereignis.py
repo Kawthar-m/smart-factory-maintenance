@@ -22,14 +22,10 @@ class Wartungsereignis:
         
         self.techniker_notizen = validierung.pruefe_techniker_notizen(techniker_notizen)
 
-        
-        
 
     @staticmethod
     def pruefe_schweregrad(schweregrad):
-       # schweregrad = schweregrad.lower().strip()
-    
-        if not isinstance(schweregrad,Schweregrad):         #umwandlung von string zu Schweregrad wird danach im main geschrieben
+        if not isinstance(schweregrad,Schweregrad): 
             raise TypeError("Ungültiger Schweregrad.Schreib eines dieser Wörter : niedrig,mittel,hoch,kritisch")
         return schweregrad
 
@@ -42,5 +38,4 @@ class Wartungsereignis:
         "vorfall_typ":self.vorfall_typ,       
         "schweregrad":self.schweregrad.value  ,          
         "techniker_notizen":self.techniker_notizen
-   
         }

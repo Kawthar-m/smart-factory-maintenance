@@ -11,23 +11,16 @@ class Sensormessung:
        
       self.betriebsstunden = validierung.pruefe_nicht_negative_zahl(betriebsstunden,"Betriebsstunden") #operating_hours  float
       
-      
       self.lufttemperatur =validierung.pruefe_nicht_negative_zahl(lufttemperatur,"Lufttemperatur",null_erlaubt=False)         # in Kelvin 0k=-273,15 c
       
-     
       self.prozesstemperatur=  validierung.pruefe_nicht_negative_zahl(prozesstemperatur,"Prozesstemperatur",null_erlaubt=False)     # in Kelvin
       
       self.drehzahl = validierung.pruefe_nicht_negative_zahl(drehzahl,"Drehzahl")   #  rotational_speed in U/min
-     
-
 
       self.drehmoment = validierung.pruefe_nicht_negative_zahl(drehmoment,"Drehmoment")  # torque in Nm
-      
-                        
+                 
       self.werkzeugverschleiss = validierung.pruefe_nicht_negative_zahl(werkzeugverschleiss,"Werkzuegverschleiss") #  tool_wear   in Minuten
      
-
-
 
    def to_dict(self):
        return {
@@ -41,9 +34,3 @@ class Sensormessung:
          "werkzeugverschleiß":self.werkzeugverschleiss
        }
  
-
-
-
-
-
-

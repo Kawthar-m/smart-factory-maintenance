@@ -4,11 +4,13 @@ from models import validierung
 class Wartungsverwaltung:
     def __init__(self,sensor_verwaltung):
          self.wartungs_dict = {}
-         self.sensor_verwaltung =sensor_verwaltung
+         self.sensor_verwaltung = sensor_verwaltung
 
     def wartung_hinzufuegen(self,neueWartungs):
          if not isinstance(neueWartungs,Wartungsereignis):
               raise TypeError("Fehler beim Eingabe bitte gib alle entsprechende Eingabe richtig ")
+         # Maschine überprüfen von Maschineverwaltung
+         #if non raise ValueError                    
          maschinen_id = neueWartungs.maschinen_id
          if maschinen_id in self.wartungs_dict:
               self.wartungs_dict[maschinen_id].append(neueWartungs)
@@ -94,7 +96,7 @@ class Wartungsverwaltung:
                return "Fehler: Betriebsstunden sind widersprüchlich da letzte Sensormessung kleiner als letzte Wartung"
           reststunden = wartungs_interwall - stunden_seit_wartung
           if reststunden <0:
-               return "Wartung überfällig"
+               return f"Wartung {reststunden} überfällig"
           elif reststunden == 0 :
               return "Wartung jetzt fällig"
           elif reststunden <= 50:
