@@ -8,3 +8,14 @@
 /mensa_calculator.py
 /python-cheatsheets
 /training
+projekt-trainieren/
+__pycache__/
+*.pyc
+
+machines.json
+/Datenbank-SQL.pdf
+/Fruits.csv
+/Project_Assignment_WiSe26.pdf
+*.db
+.vscode/
+/textfile.txt
