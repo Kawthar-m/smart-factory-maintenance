@@ -15,6 +15,11 @@ class Maschine:
     def __str__(self):
         return f"{self.maschinen_id}: {self.maschinentyp}, {self.standort}, {self.betriebsstatus}, installiert am {self.installationsdatum}"
 
+class Fraese(Maschine):
+    def __init__(self, maschinen_id,  installationsdatum,
+                 standort, betriebsstatus, wartungsintervall=500):
+        super().__init__(maschinen_id, "Fräse", installationsdatum, standort, betriebsstatus)
+        self.wartungsintervall = wartungsintervall
 
 # eine Maschine anlegen und anzeigen lassen
 #--- die fraese ist Test, wird später entfernt ---
@@ -43,3 +48,11 @@ print(fraese.betriebsstatus)
 #--- nur Test, wird später entfernt ---
 print(fraese)
 print(fraese2)
+
+# Fräse mit Vererbung anlegen
+#---nut Test, wird später entfernt ---
+fraese3 = Fraese("M-03", "2026-07-23", "Halle 3", "in Betrieb")
+print(fraese3)
+print(fraese3.wartungsintervall)
+print(isinstance(fraese3, Maschine))
+
