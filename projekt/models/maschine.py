@@ -1,25 +1,34 @@
 # Maschinenvorlage erstellen
 
+from models import validierung
+
+BETRIEBSSTATUS = ["in Betrieb", "Wartung", "außer Betrieb"]
+
+def pruefe_betriebsstatus(status):
+    if status not in BETRIEBSSTATUS:
+        raise ValueError(f"Ungültiger Betriebsstatus: {status}")
+    return status
+
 class Maschine:
     def __init__(self, maschinen_id, maschinentyp, installationsdatum,
                  standort, betriebsstatus):
-        self.maschinen_id = maschinen_id
+        self.maschinen_id = validierung.pruefe_maschinen_id(maschinen_id)
         self.maschinentyp = maschinentyp
         self.installationsdatum = installationsdatum
         self.standort = standort
-        self.betriebsstatus = betriebsstatus
+        self.betriebsstatus = pruefe_betriebsstatus(betriebsstatus)
 
     def status_aendern(self, neuer_status):
-        self.betriebsstatus = neuer_status
+        self.betriebsstatus = pruefe_betriebsstatus(neuer_status)
 
     def __str__(self):
         return f"{self.maschinen_id}: {self.maschinentyp}, {self.standort}, {self.betriebsstatus}, installiert am {self.installationsdatum}"
 
 class Fraese(Maschine):
-    def __init__(self, maschinen_id,  installationsdatum,
+    def __init__(self, maschinen_id, installationsdatum,
                  standort, betriebsstatus, wartungsintervall=500):
         super().__init__(maschinen_id, "Fräse", installationsdatum, standort, betriebsstatus)
-        self.wartungsintervall = wartungsintervall
+        self.wartungsintervall = validierung.pruefe_nicht_negative_zahl(wartungsintervall, "Wartungsintervall", null_erlaubt=False)
 
 # eine Maschine anlegen und anzeigen lassen
 #--- die fraese ist Test, wird später entfernt ---
@@ -50,9 +59,36 @@ print(fraese)
 print(fraese2)
 
 # Fräse mit Vererbung anlegen
-#---nut Test, wird später entfernt ---
+#---nur Test, wird später entfernt ---
 fraese3 = Fraese("M-03", "2026-07-23", "Halle 3", "in Betrieb")
 print(fraese3)
 print(fraese3.wartungsintervall)
 print(isinstance(fraese3, Maschine))
+
+# Eingabeprüfung testen
+#---nur Test, wird später entfernt---
+fraese4 = Maschine("m-04", "Fräse", "2026-01-10", "Halle 4", "in Betrieb")
+print(fraese4.maschinen_id)
+
+try:
+    fraese4.status_aendern("kaputt")
+except ValueError as fehler:
+    print("Fehler:", fehler)
+
+try:
+    fraese5 = Maschine("", "Fräse", "2026-01-10", "Halle 4", "in Betrieb")
+except ValueError as fehler:
+    print("Fehler:", fehler)
+
+# Wartungsintervall prüfen
+#---nur Test, wird später entfernt
+try:
+    fraese6 = Fraese("M-06", "2026-01-10", "Halle 4", "in Betrieb", -100)
+except ValueError as fehler:
+    print("Fehler:", fehler)
+
+try:
+    fraese7 = Fraese("M-07", "2026-01-10", "Halle 4", "in Betrieb", 0 )
+except ValueError as fehler:
+    print("Fehler:", fehler)
 
