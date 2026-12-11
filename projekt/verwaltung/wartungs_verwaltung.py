@@ -83,7 +83,7 @@ class Wartungsverwaltung:
           letzte_wartung = max(abgeschlossene_wartung_list,key = lambda wartung : wartung.zeitstempel)
           return letzte_wartung
  
-    def wartung_faellig_pruefen(self,maschinen_id,wartungs_interwall=500,):  #prüft ob ein geplanter Wartungs ansteht
+    def wartung_faellig_pruefen(self, maschinen_id, wartungsintervall=500):  #prüft ob ein geplanter Wartungs ansteht
           letzte_sensor_messung = self.sensor_verwaltung.letzte_messungen_suchen(maschinen_id)
           letzte_wartung = self.letzte_abgeschlossene_wartung(maschinen_id)
           if letzte_sensor_messung is None:
@@ -94,7 +94,7 @@ class Wartungsverwaltung:
           stunden_seit_wartung =   letzte_sensor_messung.betriebsstunden - letzte_wartung.betriebsstunden
           if stunden_seit_wartung < 0 :
                return "Fehler: Betriebsstunden sind widersprüchlich da letzte Sensormessung kleiner als letzte Wartung"
-          reststunden = wartungs_interwall - stunden_seit_wartung
+          reststunden = wartungsintervall - stunden_seit_wartung
           if reststunden <0:
                return f"Wartung {reststunden} überfällig"
           elif reststunden == 0 :
