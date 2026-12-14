@@ -24,11 +24,25 @@ class Maschine:
     def __str__(self):
         return f"{self.maschinen_id}: {self.maschinentyp}, {self.standort}, {self.betriebsstatus}, installiert am {self.installationsdatum}"
 
+    def to_dict(self):
+        return{
+            "maschinen_id": self.maschinen_id,
+            "maschinentyp": self.maschinentyp,
+            "installationsdatum": self.installationsdatum,
+            "standort": self.standort,
+            "betriebsstatus": self.betriebsstatus
+        }
+
 class Fraese(Maschine):
     def __init__(self, maschinen_id, installationsdatum,
                  standort, betriebsstatus, wartungsintervall=500):
         super().__init__(maschinen_id, "Fräse", installationsdatum, standort, betriebsstatus)
         self.wartungsintervall = validierung.pruefe_nicht_negative_zahl(wartungsintervall, "Wartungsintervall", null_erlaubt=False)
+
+    def to_dict(self):
+        daten = super().to_dict()
+        daten["wartungsintervall"] =self.wartungsintervall
+        return daten
 
 # eine Maschine anlegen und anzeigen lassen
 #--- die fraese ist Test, wird später entfernt ---
@@ -91,4 +105,9 @@ try:
     fraese7 = Fraese("M-07", "2026-01-10", "Halle 4", "in Betrieb", 0 )
 except ValueError as fehler:
     print("Fehler:", fehler)
+
+#to_dict testen
+#---nur Test, wird später entfernt
+print(fraese2.to_dict())
+print(fraese3.to_dict())
 
