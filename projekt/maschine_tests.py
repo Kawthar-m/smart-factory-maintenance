@@ -63,7 +63,7 @@ try:
 except ValueError as fehler:
     print("Fehler:", fehler)
 
-#to_dict testen
+# to_dict testen
 
 print(fraese2.to_dict())
 print(fraese3.to_dict())
