@@ -1,11 +1,13 @@
 from models.sensormessung import Sensormessung
 from models.wartungsereignis import Wartungsereignis,Schweregrad
+from verwaltung.maschinen_verwaltung import Maschinenverwaltung
 from verwaltung.sensor_verwaltung import Sensorverwaltung
 from verwaltung.wartungs_verwaltung import Wartungsverwaltung
 from ui.cli import starte_cli
 
 def main():
-      sensorverwaltung = Sensorverwaltung()
+      maschinenverwaltung = Maschinenverwaltung()
+      sensorverwaltung = Sensorverwaltung(maschinenverwaltung)
       wartungsverwaltung = Wartungsverwaltung(sensorverwaltung)
 
       starte_cli(sensorverwaltung,wartungsverwaltung)

@@ -3,23 +3,23 @@ from models import validierung
 import math
 
 class Sensorverwaltung:
-    def __init__(self):
+    def __init__(self, maschinenverwaltung):
         self.messungen_dict = {}
+        self.maschinenverwaltung = maschinenverwaltung
 
-    def messung_hinzufuegen(self,neuSensormessung):
-           if  not isinstance(neuSensormessung,Sensormessung):
-                raise TypeError ("Fehler bei der Eingabe" )
-           # Maschine überprüfen von Maschineverwaltung
-           #if non raise ValueError  
-              
-           machine_id = neuSensormessung.maschinen_id
+    def messung_hinzufuegen(self, neuSensormessung):
+        if not isinstance(neuSensormessung, Sensormessung):
+            raise TypeError("Fehler bei der Eingabe")
 
+        maschinen_id = neuSensormessung.maschinen_id
 
-           if machine_id  in self.messungen_dict:  
-             self.messungen_dict[machine_id].append(neuSensormessung) #zu vorhandene Liste hinfügen
-           else:
-             self.messungen_dict[machine_id]=[neuSensormessung]  #neue Liste nizufügen
-                
+        if not self.maschinenverwaltung.maschine_existiert(maschinen_id):
+            raise ValueError(f"Maschine {maschinen_id} ist nicht registriert")
+
+        if maschinen_id in self.messungen_dict:
+            self.messungen_dict[maschinen_id].append(neuSensormessung)
+        else:
+            self.messungen_dict[maschinen_id] = [neuSensormessung]
 
     def messungen_nach_maschine_suchen(self,maschinen_id):
        maschinen_id = validierung.pruefe_maschinen_id(maschinen_id)
