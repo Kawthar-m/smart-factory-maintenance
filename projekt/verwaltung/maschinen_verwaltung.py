@@ -1,5 +1,6 @@
 # Verwaltung aller Maschinen
 from models.maschine import Maschine
+from models import validierung
 
 class Maschinenverwaltung:
     def __init__(self):
@@ -15,3 +16,7 @@ class Maschinenverwaltung:
             raise ValueError(f"Maschine {maschinen_id} ist bereits vorhanden")
 
         self.maschinen_dict[maschinen_id] = neue_maschine
+
+    def maschine_suchen(self, maschinen_id):
+        maschinen_id = validierung.pruefe_maschinen_id(maschinen_id)
+        return self.maschinen_dict.get(maschinen_id, None)

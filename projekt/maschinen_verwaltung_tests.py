@@ -36,3 +36,19 @@ except TypeError as fehler:
     print("Fehler:", fehler)
 
 print(len(verwaltung.maschinen_dict))
+
+# Maschine suchen
+
+gefunden = verwaltung.maschine_suchen("M-01")
+print(gefunden)
+
+gefunden = verwaltung.maschine_suchen("m-02")
+print(gefunden)
+
+gefunden = verwaltung.maschine_suchen("M-99")
+print(gefunden)
+
+try:
+    verwaltung.maschine_suchen("")
+except ValueError as fehler:
+    print("Fehler:", fehler)
