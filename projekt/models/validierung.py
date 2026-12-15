@@ -35,7 +35,7 @@ def pruefe_maschinen_id(maschinen_id):
     if not isinstance(maschinen_id,str):                       
         raise TypeError("Maschinen_ID muss Text sein")     
     if not maschinen_id.strip():                               
-        raise ValueError ("Maschienen_ID darf nicht leer sein")
+        raise ValueError ("Maschinen_ID darf nicht leer sein")
     return maschinen_id.strip().upper()   
 
 def pruefe_nicht_negative_zahl(wert,name,null_erlaubt=True):                                  
