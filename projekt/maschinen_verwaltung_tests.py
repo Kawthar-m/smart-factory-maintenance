@@ -52,3 +52,14 @@ try:
     verwaltung.maschine_suchen("")
 except ValueError as fehler:
     print("Fehler:", fehler)
+
+# Existenzprüfung
+
+print(verwaltung.maschine_existiert("M-01"))
+print(verwaltung.maschine_existiert("m-02"))
+print(verwaltung.maschine_existiert("M-99"))
+
+try:
+    verwaltung.maschine_existiert("")
+except ValueError as fehler:
+    print("Fehler:", fehler)

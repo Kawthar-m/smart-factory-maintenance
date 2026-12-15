@@ -20,3 +20,7 @@ class Maschinenverwaltung:
     def maschine_suchen(self, maschinen_id):
         maschinen_id = validierung.pruefe_maschinen_id(maschinen_id)
         return self.maschinen_dict.get(maschinen_id, None)
+
+    def maschine_existiert(self, maschinen_id):
+        maschinen_id = validierung.pruefe_maschinen_id(maschinen_id)
+        return maschinen_id in self.maschinen_dict
