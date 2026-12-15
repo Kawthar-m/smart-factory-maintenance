@@ -25,7 +25,7 @@ def konvertiere_zeitstempel(eingabe):
 #zum Anzeigen bei Benutzeroberfläche:print(self.zeitstempel.strftime("%d.%m.%Y %H:%M:%S %Z"))                                                                                                         
 def pruefe_zeitstempel(zeitstempel): 
        if not isinstance(zeitstempel,datetime):                                                         
-           raise TypeError("Zeitstempel muss vollständige als Datum und Uhrzeit angegeben werden")
+           raise TypeError("Zeitstempel muss vollständig als Datum und Uhrzeit angegeben werden")
        if zeitstempel.tzinfo is None or zeitstempel.utcoffset() is None:                                 
           raise ValueError("Zeitstempel benötigt eine Zeitzone") 
         
@@ -35,14 +35,14 @@ def pruefe_maschinen_id(maschinen_id):
     if not isinstance(maschinen_id,str):                       
         raise TypeError("Maschinen_ID muss Text sein")     
     if not maschinen_id.strip():                               
-        raise ValueError ("Maschienen_ID darf nicht leer sein")
+        raise ValueError ("Maschinen_ID darf nicht leer sein")
     return maschinen_id.strip().upper()   
 
 def pruefe_nicht_negative_zahl(wert,name,null_erlaubt=True):                                  
         if isinstance(wert,bool) or not isinstance(wert,(int,float)): #reicht nur ein?
             raise TypeError (f"{name} muss eine Zahl sein")   
         if not math.isfinite(wert):                          
-            raise ValueError (f"{name} muss endliche sein")          
+            raise ValueError (f"{name} muss endlich sein")
         if wert<0:                                                          
             raise ValueError(f"{name} darf nicht negativ sein")             
         if not null_erlaubt and wert == 0:                                                   
@@ -51,9 +51,9 @@ def pruefe_nicht_negative_zahl(wert,name,null_erlaubt=True):
        
 def pruefe_vorfall(eingabe):
      if  not isinstance(eingabe , str):
-           raise TypeError("Schreib Vorfall_type als Text")
+           raise TypeError("Vorfall_typ muss Text sein")
      if not eingabe.strip():                                      
-          raise ValueError("Vorfall_typ muss eingegebe werden.")  
+          raise ValueError("Vorfall_typ muss eingegeben werden")
      eingabe = " ".join(eingabe.split()).casefold() 
      return  eingabe                    #soll verbessert werden? 
      
