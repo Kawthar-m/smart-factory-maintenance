@@ -2,20 +2,24 @@ from models.wartungsereignis import Wartungsereignis
 
 from models import validierung
 class Wartungsverwaltung:
-    def __init__(self,sensor_verwaltung):
+    def __init__(self,sensor_verwaltung,maschinenverwaltung):
          self.wartungs_dict = {}
          self.sensor_verwaltung = sensor_verwaltung
+         self.maschinenverwaltung = maschinenverwaltung
 
-    def wartung_hinzufuegen(self,neueWartungs):
-         if not isinstance(neueWartungs,Wartungsereignis):
-              raise TypeError("Fehler beim Eingabe bitte gib alle entsprechende Eingabe richtig ")
-         # Maschine überprüfen von Maschineverwaltung
-         #if non raise ValueError                    
-         maschinen_id = neueWartungs.maschinen_id
-         if maschinen_id in self.wartungs_dict:
-              self.wartungs_dict[maschinen_id].append(neueWartungs)
-         else:
-               self.wartungs_dict[maschinen_id]=[neueWartungs]  
+    def wartung_hinzufuegen(self, neue_wartung):
+        if not isinstance(neue_wartung, Wartungsereignis):
+            raise TypeError("Fehler bei der Eingabe")
+
+        maschinen_id = neue_wartung.maschinen_id
+
+        if not self.maschinenverwaltung.maschine_existiert(maschinen_id):
+            raise ValueError(f"Maschine {maschinen_id} ist nicht registriert")
+
+        if maschinen_id in self.wartungs_dict:
+            self.wartungs_dict[maschinen_id].append(neue_wartung)
+        else:
+            self.wartungs_dict[maschinen_id] = [neue_wartung]
 
     def wartungen_nach_maschine_suchen(self,maschinen_id):
          maschinen_id = validierung.pruefe_maschinen_id(maschinen_id)

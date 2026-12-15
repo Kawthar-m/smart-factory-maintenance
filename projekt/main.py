@@ -8,7 +8,7 @@ from ui.cli import starte_cli
 def main():
       maschinenverwaltung = Maschinenverwaltung()
       sensorverwaltung = Sensorverwaltung(maschinenverwaltung)
-      wartungsverwaltung = Wartungsverwaltung(sensorverwaltung)
+      wartungsverwaltung = Wartungsverwaltung(sensorverwaltung, maschinenverwaltung)
 
       starte_cli(sensorverwaltung,wartungsverwaltung)
     

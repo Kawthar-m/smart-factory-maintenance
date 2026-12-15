@@ -4,6 +4,8 @@ from models.maschine import Fraese
 from models.sensormessung import Sensormessung
 from verwaltung.maschinen_verwaltung import Maschinenverwaltung
 from verwaltung.sensor_verwaltung import Sensorverwaltung
+from models.wartungsereignis import Wartungsereignis, Schweregrad
+from verwaltung.wartungs_verwaltung import Wartungsverwaltung
 
 # Verwaltungen anlegen
 
@@ -32,3 +34,21 @@ except ValueError as fehler:
     print("Fehler:", fehler)
 
 print(len(sensorverwaltung.messungen_nach_maschine_suchen("M-99")))
+
+# Existenzprüfung in der Wartungsverwaltung
+
+wartungsverwaltung = Wartungsverwaltung(sensorverwaltung, maschinenverwaltung)
+
+wartung1 = Wartungsereignis("M-01", zeitstempel, 120, "wartung abgeschlossen",
+                            Schweregrad.NIEDRIG, "Werkzeug gewechselt")
+wartungsverwaltung.wartung_hinzufuegen(wartung1)
+print(len(wartungsverwaltung.wartungen_nach_maschine_suchen("M-01")))
+
+try:
+    wartung2 = Wartungsereignis("M-99", zeitstempel, 120, "wartung abgeschlossen",
+                                Schweregrad.NIEDRIG, "Werkzeug gewechselt")
+    wartungsverwaltung.wartung_hinzufuegen(wartung2)
+except ValueError as fehler:
+    print("Fehler:", fehler)
+
+print(len(wartungsverwaltung.wartungen_nach_maschine_suchen("M-99")))
