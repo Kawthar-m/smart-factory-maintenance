@@ -214,7 +214,7 @@ def wartungs_menue(wartungsverwaltung):
             print("Ungültige Auswahl")
 
 
-def maschinen_menue():
+def maschinen_menue(maschinenverwaltung):
     while True:
         print("\n===== MASCHINENVERWALTUNG =====")
         print("1. Maschine registrieren")
@@ -229,7 +229,7 @@ def maschinen_menue():
 
 
 # Main Funktion 
-def starte_cli(sensorverwaltung , wartungsverwaltung):
+def starte_cli(maschinenverwaltung, sensorverwaltung , wartungsverwaltung):
      while True:
         print("\n===== SMART FACTORY =====")
         print("1. Maschinenverwaltung")
@@ -238,7 +238,7 @@ def starte_cli(sensorverwaltung , wartungsverwaltung):
         print("0. Beenden")
         auswahl = input("Auswahl: ").strip()
         if auswahl == "1":
-            maschinen_menue()
+            maschinen_menue(maschinenverwaltung)
         elif auswahl == "2":
             sensor_menue(sensorverwaltung)
         elif auswahl == "3":

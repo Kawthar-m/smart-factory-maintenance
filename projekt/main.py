@@ -10,7 +10,7 @@ def main():
       sensorverwaltung = Sensorverwaltung(maschinenverwaltung)
       wartungsverwaltung = Wartungsverwaltung(sensorverwaltung, maschinenverwaltung)
 
-      starte_cli(sensorverwaltung,wartungsverwaltung)
+      starte_cli(maschinenverwaltung, sensorverwaltung, wartungsverwaltung)
     
 if __name__ == "__main__":
       main()
