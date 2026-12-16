@@ -1,6 +1,7 @@
 from models import validierung
 from models.sensormessung import Sensormessung
 from models.wartungsereignis import Wartungsereignis,Schweregrad
+from models.maschine import Fraese
 
 # Hilfs Funktionen
 def frage_zahl(name, null_erlaubt=True):
@@ -51,7 +52,21 @@ def frage_schweregrad():
             return optionen[auswahl]
         print("Ungültige Auswahl! Bitte erneut versuchen.")
 
+# Hilfsfunktionen für Maschinen
 
+def frage_betriebsstatus():
+    optionen = {
+        "1": "in Betrieb",
+        "2": "Wartung",
+        "3": "außer Betrieb"}
+    while True:
+        print("1. in Betrieb")
+        print("2. Wartung")
+        print("3. außer Betrieb")
+        auswahl = input("Betriebsstatus auswählen: ").strip()
+        if auswahl in optionen:
+            return optionen[auswahl]
+        print("Ungültige Auswahl! Bitte erneut versuchen.")
 
 # Menüs Funktionen
 def sensor_menue(sensorverwaltung):
@@ -221,11 +236,23 @@ def maschinen_menue(maschinenverwaltung):
         print("2. Maschine suchen")
         print("0. Zurück")
         auswahl = input("Auswahl: ").strip()
-        if auswahl == "0":
+        if auswahl == "1":
+            try:
+                maschinen_id = frage_maschinen_id()
+                if maschinenverwaltung.maschine_existiert(maschinen_id):
+                    raise ValueError(f"Maschine {maschinen_id} ist bereits vorhanden")
+                installationsdatum = input("Installationsdatum (JJJJ-MM-TT): ").strip()
+                standort = input("Standort: ").strip()
+                betriebsstatus = frage_betriebsstatus()
+                fraese = Fraese(maschinen_id, installationsdatum, standort, betriebsstatus)
+                maschinenverwaltung.maschine_hinzufuegen(fraese)
+                print("Maschine erfolgreich registriert!", fraese)
+            except (ValueError, TypeError) as fehler:
+                print("Fehler:", fehler)
+        elif auswahl == "0":
             break
         else:
              print("Ungültige Auswahl")
-
 
 
 # Main Funktion 
