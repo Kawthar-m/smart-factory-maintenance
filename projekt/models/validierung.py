@@ -1,6 +1,7 @@
 import math
 from datetime import datetime
 from zoneinfo import ZoneInfo
+
 ZEITZONE = ZoneInfo("Europe/Berlin")  #Konstante bestimmen 
 def konvertiere_zeitstempel(eingabe):                                                      
       if  isinstance(eingabe,str):
@@ -14,12 +15,12 @@ def konvertiere_zeitstempel(eingabe):
                   break
                 except ValueError:
                      continue
-                else:
-                    raise ValueError("Ungültiges Datumsformat")              
+           else: 
+                    raise ValueError("Ungültiges Datumsformat")  #for else Bedienung             
       if  not isinstance(eingabe,datetime):
            raise TypeError("Ungültiger Zeitstempel") 
       if eingabe.tzinfo is None:
-           return eingabe.replace(tzinfo = ZEITZONE)                        
+           eingabe = eingabe.replace(tzinfo= ZEITZONE)                        
       return  eingabe.astimezone(ZEITZONE)   
   
 #zum Anzeigen bei Benutzeroberfläche:print(self.zeitstempel.strftime("%d.%m.%Y %H:%M:%S %Z"))                                                                                                         
@@ -39,7 +40,7 @@ def pruefe_maschinen_id(maschinen_id):
     return maschinen_id.strip().upper()   
 
 def pruefe_nicht_negative_zahl(wert,name,null_erlaubt=True):                                  
-        if isinstance(wert,bool) or not isinstance(wert,(int,float)): #reicht nur ein?
+        if isinstance(wert,bool) or not isinstance(wert,(int,float)): #weil Python bool als Unterklasse von int behandelt
             raise TypeError (f"{name} muss eine Zahl sein")   
         if not math.isfinite(wert):                          
             raise ValueError (f"{name} muss endlich sein")
@@ -65,4 +66,5 @@ def pruefe_techniker_notizen(eingabe):
      if not eingabe.strip():
           return "Keine Notizen vorhanden"
      return eingabe.strip()
+
       

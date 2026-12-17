@@ -1,12 +1,12 @@
 from models.wartungsereignis import Wartungsereignis
-
+from models.wartungsereignis import Ereignisart
 from models import validierung
 class Wartungsverwaltung:
     def __init__(self,sensor_verwaltung):
          self.wartungs_dict = {}
          self.sensor_verwaltung = sensor_verwaltung
 
-    def wartung_hinzufuegen(self,neueWartungs):
+    def ereignis_hinzufuegen(self,neueWartungs):
          if not isinstance(neueWartungs,Wartungsereignis):
               raise TypeError("Fehler beim Eingabe bitte gib alle entsprechende Eingabe richtig ")
          # Maschine überprüfen von Maschineverwaltung
@@ -17,24 +17,31 @@ class Wartungsverwaltung:
          else:
                self.wartungs_dict[maschinen_id]=[neueWartungs]  
 
-    def wartungen_nach_maschine_suchen(self,maschinen_id):
-         maschinen_id = validierung.pruefe_maschinen_id(maschinen_id)
-         return self.wartungs_dict.get(maschinen_id,[])
+
+#ereignisse_nach_maschine_suchen gibt Liste zurück
+    def ereignisse_nach_maschine_suchen(self, maschinen_id, ereignisart=None):
+        maschinen_id = validierung.pruefe_maschinen_id(maschinen_id)
+        ereignisse = self.wartungs_dict.get(maschinen_id, [])
+        if ereignisart is None:
+            return ereignisse
+        if not isinstance(ereignisart, Ereignisart):
+            raise TypeError("Ungültige Ereignisart")
+        return [ereignis for ereignis in ereignisse if ereignis.ereignisart == ereignisart]
 
 
-    def nach_stoerungsart_filtern(self,störungsart,maschine_id = None): 
-         störungsart  = störungsart.casefold().strip()
+    def nach_stoerungsart_filtern(self,stoerungsart,maschine_id = None): 
+         stoerungsart  = validierung.pruefe_vorfall(stoerungsart)
          stoerungsart_liste = []
          if maschine_id is None:
-              for wartungsliste in self.wartungs_dict.values():
-                   for wartung in wartungsliste:
-                        if wartung.vorfall_typ == störungsart:
-                             stoerungsart_liste.append(wartung)
+              for ereignisliste in self.wartungs_dict.values():
+                   for ereignis in ereignisliste:
+                        if ereignis.vorfall_typ == stoerungsart and ereignis.ereignisart == Ereignisart.STOERUNG:
+                             stoerungsart_liste.append(ereignis)
          else:
-              wartung = self.wartungs_dict.get(maschine_id,[])
-              for element in wartung:
-                    if element.vorfall_typ == störungsart:
-                           stoerungsart_liste.append(element)
+              ereignisse = self.ereignisse_nach_maschine_suchen(maschine_id)
+              for ereignis in ereignisse:
+                    if ereignis.vorfall_typ == stoerungsart and ereignis.ereignisart == Ereignisart.STOERUNG:
+                           stoerungsart_liste.append(ereignis)
          return stoerungsart_liste                                   
 
     
@@ -42,17 +49,29 @@ class Wartungsverwaltung:
           schweregrad = Wartungsereignis.pruefe_schweregrad(schweregrad)
           liste_gefiltert =[]
           if maschine_id is None:                                  
-             for wartungsliste in self.wartungs_dict.values():     
-                for element in wartungsliste:                     
-                    if element.schweregrad == schweregrad:                 
-                               liste_gefiltert.append(element)    
+             for liste in self.wartungs_dict.values():     
+                for ereignis in liste:                     
+                    if ereignis.schweregrad == schweregrad and ereignis.ereignisart == Ereignisart.STOERUNG:                 
+                               liste_gefiltert.append(ereignis)    
           else:
               maschine_id = validierung.pruefe_maschinen_id(maschine_id)        
               wartungen = self.wartungs_dict.get(maschine_id,[])
-              for element in wartungen :
-                  if element.schweregrad == schweregrad:
-                       liste_gefiltert.append(element)
+              for ereignis in wartungen :
+                  if ereignis.schweregrad == schweregrad and ereignis.ereignisart == Ereignisart.STOERUNG:
+                       liste_gefiltert.append(ereignis)
           return liste_gefiltert
+
+#Entweder alle Wartungen oder alle Störungen anzeigen
+    def nach_ereignisart_filtern(self,ereignisart):
+             if not isinstance(ereignisart, Ereignisart):
+                raise TypeError("Ungültige Ereignisart")
+             ergebnis = []
+             for ereignisliste in self.wartungs_dict.values():
+                for ereignis in ereignisliste:
+                     if ereignis.ereignisart == ereignisart:
+                           ergebnis.append(ereignis)
+             return ergebnis            
+
 
          
     def nach_betriebsstunden_filtern(self,min_betriebsstunden): #findet alle erreigniss ab einer bestimte betriebsstunde
@@ -65,44 +84,67 @@ class Wartungsverwaltung:
          return ergebnis
 
     
-    def letzte_wartung_suchen(self,maschinen_id):
-         wartungs = self.wartungen_nach_maschine_suchen(maschinen_id) 
-         if not wartungs:
+    def letzte_ereignis_suchen(self,maschinen_id,ereignisart):
+         ereignisse = self.ereignisse_nach_maschine_suchen(maschinen_id) 
+         if ereignisse is not None:  #es soll ein Methode erstellen,um Ereignisart zu prüfen
+            if  not isinstance(ereignisart,Ereignisart):
+                 raise TypeError("Ungültige Ereignisart")  
+         if not ereignisse:
               return None 
-         letzte_wartung = max(wartungs,key = lambda wartung : wartung.zeitstempel)
-         return letzte_wartung
+         letzte_ereignis = max(ereignisse,key = lambda wartung : wartung.zeitstempel)
+         return letzte_ereignis
 
-    def letzte_abgeschlossene_wartung(self,maschinen_id):
-          wartungs = self.wartungen_nach_maschine_suchen(maschinen_id)
-          abgeschlossene_wartung_list = []
-          for i in wartungs:
-               if i.vorfall_typ == "wartung abgeschlossen":
-                    abgeschlossene_wartung_list.append(i)
-          if not abgeschlossene_wartung_list:
-               return None          
-          letzte_wartung = max(abgeschlossene_wartung_list,key = lambda wartung : wartung.zeitstempel)
-          return letzte_wartung
+
  
     def wartung_faellig_pruefen(self, maschinen_id, wartungsintervall=500):  #prüft ob ein geplanter Wartungs ansteht
           letzte_sensor_messung = self.sensor_verwaltung.letzte_messungen_suchen(maschinen_id)
-          letzte_wartung = self.letzte_abgeschlossene_wartung(maschinen_id)
+          letzte_wartung = self.letzte_ereignis_suchen(maschinen_id,Ereignisart.WARTUNG)
           if letzte_sensor_messung is None:
-               return "Keine Sensormessung vorhanden"
+               return{
+                  "Status":"Keine Sensormessung vorhanden",
+                  "Reststunden":None
+               } 
           if letzte_wartung is None:
-               return"Keine abgeschlossene Wartung gefunden"
+               return{
+                  "Status":"Keine abgeschlossene Wartung gefunden",
+                  "Reststunden":None                         
+               }
+          
+         # Wie kann man Betriebsstunden berechnen ?
 
           stunden_seit_wartung =   letzte_sensor_messung.betriebsstunden - letzte_wartung.betriebsstunden
           if stunden_seit_wartung < 0 :
-               return "Fehler: Betriebsstunden sind widersprüchlich da letzte Sensormessung kleiner als letzte Wartung"
+                 return{                                             
+                    "Status":"Widersprüchlich Betriebsstunden",
+                    "Reststunden":None    # None soll bei Ausgabe im main noch bearbeitet werden                           
+                 }                                                 
           reststunden = wartungsintervall - stunden_seit_wartung
           if reststunden <0:
-               return f"Wartung {reststunden} überfällig"
+               status= "ueberfaellig"
           elif reststunden == 0 :
-              return "Wartung jetzt fällig"
+              status= "faellig"
           elif reststunden <= 50:
-               return f"Achtung! Wartung in {reststunden} Stunden fällig"
+               status= "bald_faellig"
           else :
-               return f"Keine Wartung nötig. Noch {reststunden} Stunden"
+               status= "nicht_faellig"
+          return {"Status":status , "Reststunden":reststunden} # return Dict
+
+
+   
+    def faellige_wartungen_suchen(self,bald_faellig=False):
+       ergebnis = []
+       for maschine in self.maschinenverwaltung.alle_maschinen():  # muss von Maschinenverwltung korregiert
+           pruefung = self.wartung_faellig_pruefen(maschine.maschinen_id)
+           status = pruefung["Status"]
+           if bald_faellig :  #nur dei Wartungen die bald Wartung brauchen
+                if status == "bald_faellig":
+                      ergebnis.append((maschine.maschinen_id , pruefung))
+           else:     
+               if pruefung["Status"] in ("bald_faellig","faellig","ueberfaellig"):  # nicht_faellig ist nicht in Prüfung weil Wartung nicht erforderlich ist
+                  ergebnis.append((maschine.maschinen_id , pruefung)) #speichert in die Liste ein Tupel(maschine.maschinen_id , Dict)
+       ergebnis.sort(key= lambda eintrag: eintrag[1]["Reststunden"]) #sortieren : eintrag[1] für zweite Wert in Tupel , eintrag[1]["Reststunden"] für Dict    
+       return ergebnis     
+
 
  
     def to_dict(self):

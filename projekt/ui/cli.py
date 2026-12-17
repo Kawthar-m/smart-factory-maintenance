@@ -1,6 +1,6 @@
 from models import validierung
 from models.sensormessung import Sensormessung
-from models.wartungsereignis import Wartungsereignis,Schweregrad
+from models.wartungsereignis import Wartungsereignis,Schweregrad,Ereignisart
 
 # Hilfs Funktionen
 def frage_zahl(name, null_erlaubt=True):
@@ -9,7 +9,7 @@ def frage_zahl(name, null_erlaubt=True):
             eingabe = eingabe.replace(",",".")
             try :
                 zahl = float(eingabe)
-            except:
+            except ValueError:
                  print("Bitte eine gültige Zahl eingeben!")
                  continue
             try:
@@ -33,8 +33,8 @@ def frage_maschinen_id():
         except (ValueError, TypeError) as fehler:
             print("Fehler:", fehler)
 
-# Hilfs Funktionen für Wartungs
 
+# Hilfs Funktionen für Wartungs
 def frage_schweregrad():
     optionen = { 
         "1": Schweregrad.NIEDRIG,
@@ -54,10 +54,10 @@ def frage_schweregrad():
 
 
 # Menüs Funktionen
-def sensor_menue(sensorverwaltung):
+def sensor_menue(sensorverwaltung,wartungsverwaltung):
    while True:                                                    
       print("\n==== Sensorverwaltung ====")                                
-      print("1. Sensormessung hinzufügen")                                                                      
+      print("1. Sensormessung erfassen")                                                                      
       print("2. Messungen einer Maschine anzeigen")                                             
       print("3. Nach Betriebsstunden filtern")   
       print("0. Zurück")
@@ -79,11 +79,12 @@ def sensor_menue(sensorverwaltung):
 
              sensorverwaltung.messung_hinzufuegen(messung)                    
              print("Sensormessung erfolgreich hinzugefügt!",messung.to_dict())
+             warnung = wartungsverwaltung.wartung_faellig_pruefen(maschinen_id)
+             print(warnung)    #Rückgabeformat muss bearbeitet werden (Rückgabeformat für alle Menüfunktionrn soll gleich sein)
           except (ValueError, TypeError) as fehler:                           
                   print("Fehler:", fehler)  
 
-      elif auswahl == "2":      
-                                                               
+      elif auswahl == "2":                                                    
              maschinen_id = frage_maschinen_id()                                       
              messungen = sensorverwaltung.messungen_nach_maschine_suchen( maschinen_id)        
              if not messungen:                                                                         
@@ -100,98 +101,84 @@ def sensor_menue(sensorverwaltung):
           else:                                                                      
              for messung in messungen:                                               
                 print(messung.to_dict())  
-
       elif auswahl == "0":
          break
       
       else:
          print("Ungültige Auswahl")
 
+def wartungsuebersicht_menue(wartungsverwaltung):
+    while True:
+        print("\n--- Wartungsübersicht ---")
+        print("1. Bald fällige Wartungen anzeigen")
+        print("2. Alle Wartungswarnungen anzeigen")
+        print("0. Zurück")
+        auswahl = input("Auswahl: ").strip()
+        if auswahl == "0":
+            break
+        elif auswahl == "1":
+            ergebnis = wartungsverwaltung.faellige_wartungen_suchen(True)
+        elif auswahl == "2":
+            ergebnis = wartungsverwaltung.faellige_wartungen_suchen(False)
+        else:
+            print("Ungültige Auswahl!")
+            continue
+        if not ergebnis:
+            print("Keine passenden Wartungswarnungen gefunden.")
+            continue
+        for maschinen_id, pruefung in ergebnis:
+            print("----------------------")
+            print("Maschine:", maschinen_id)
+            print("Status:", pruefung["Status"])
+            print("Reststunden:", pruefung["Reststunden"])
+
+
 
 def wartungs_menue(wartungsverwaltung):
    while True:
         print("\n===== Wartungsverwaltung =====")
-        print("1. Wartung hinzufügen")
-        print("2. Wartungen anzeigen")
-        print("3. Nach Störungsart filtern")
-        print("4. Nach Schweregrad filtern")
-        print("5. Nach Betriebsstunden filtern")
-        print("6. Wartungsfälligkeit prüfen")
+        print("1. Abgeschlossene Wartung erfassen")#
+        print("2. Letzte 10 Wartungen anzeigen")#
+        print("3. Wartungen einer Maschine suchen")#soll bearbeitet werden
+        print("4. Nach Betriebsstunden filtern") #soll bearbeitet werden
+        print("5. Wartungsfälligkeit einer Maschine prüfen")
+        print("6. Wartungsübersicht anzeigen")
+        
+
         print("0. Zurück")
         auswahl = input("Auswahl: ").strip()
         if auswahl == "1":
           try:                                           
             maschinen_id = frage_maschinen_id()          
             zeitstempel = frage_zeitstempel()            
-            betriebsstunden = frage_zahl("Betriebsstunden")
-
-            print("1. Wartung abgeschlossen")            
-            print("2. Störung erfassen")                 
-            art = input("Auswahl: ").strip()             
-            if art == "1":                               
-              vorfall_typ = "wartung abgeschlossen"      
-            elif art == "2":                                       
-                vorfall_typ = input("Störungsart: ")                
-            else:                                                  
-              raise ValueError("Ungültige Ereignisart")
-                               
-            schweregrad = frage_schweregrad()  
-
+            betriebsstunden = frage_zahl("Betriebsstunden")                                       
             notizen = input("Technikernotizen: ") 
                   
             wartung = Wartungsereignis(maschinen_id, zeitstempel,betriebsstunden
-                                         ,vorfall_typ, schweregrad, notizen)
+                                         ,"wartung abgeschlossen", None, notizen,Ereignisart.WARTUNG)
                  
-            wartungsverwaltung.wartung_hinzufuegen(wartung)                     
+            wartungsverwaltung.ereignis_hinzufuegen(wartung)                     
             print("Wartungsereignis erfolgreich hinzugefügt!",wartung.to_dict())
           except (ValueError, TypeError) as fehler:                             
                  print("Fehler:", fehler)                                           
 
-        elif auswahl == "2":
+        elif auswahl =="2":
+           ereignisse =wartungsverwaltung.nach_ereignisart_filtern(Ereignisart.WARTUNG)
+           ereignisse = sorted(ereignisse,key=lambda e:e.zeitstempel,reverse=True)
+           for ereignis in ereignisse[:10]:                                                  
+                print(ereignis)                                                                     
+                print("------------------------------")    
+
+        elif auswahl == "3":   
           maschinen_id = frage_maschinen_id()                                        
-          wartungen = wartungsverwaltung.wartungen_nach_maschine_suchen(maschinen_id)
+          wartungen = wartungsverwaltung.ereignisse_nach_maschine_suchen(maschinen_id,Ereignisart.WARTUNG)
           if not wartungen:                                                          
                print("Keine Wartungsereignisse vorhanden")                            
           else:                                                                      
             for wartung in wartungen:                                                
-               print(wartung.to_dict())   
-
-        elif auswahl == "3":  
-          try:                                                                 
-               stoerungsart = input("Störungsart: ")                              
-               maschinen_id = input("Maschinen-ID (Enter = alle Maschinen): ").strip()
-               if not maschinen_id:                                               
-                maschinen_id = None                                              
-               else:                                                              
-                 maschinen_id = validierung.pruefe_maschinen_id(maschinen_id)    
-               stoerungsart = validierung.pruefe_vorfall(stoerungsart)            
-               ergebnis = wartungsverwaltung.nach_stoerungsart_filtern( stoerungsart)
-               if not ergebnis:                                                   
-                   print("Keine passenden Störungsart gefunden")           
-               else:                                                              
-                for wartung in ergebnis:                                        
-                  print(wartung.to_dict())                                                
-          except (ValueError, TypeError) as fehler:                                   
-                  print("Fehler:", fehler) 
-          
-        elif auswahl == "4":
-           try:                                                                               
-             schweregrad = frage_schweregrad()                                                
-             maschinen_id = input("Maschinen-ID (Enter = alle Maschinen): ").strip()          
-             if not maschinen_id:                                                             
-               maschinen_id = None                                                            
-             else:                                                                            
-                maschinen_id = validierung.pruefe_maschinen_id( maschinen_id)                 
-             ergebnis = wartungsverwaltung.nach_schweregrad_filtern(schweregrad, maschinen_id)
-             if not ergebnis:                                                                 
-                print("Keine passenden Schweregrad gefunden")                          
-             else:                                                                            
-               for wartung in ergebnis:                                                       
-                 print(wartung.to_dict())                                                                                                                                   
-           except (ValueError, TypeError) as fehler:                                                      
-                 print("Fehler:", fehler)
-
-        elif auswahl == "5": 
+               print(wartung) 
+                                                                                                                
+        elif auswahl == "4": 
            min_stunden = frage_zahl("Mindestbetriebsstunden")                       
            wartungen = wartungsverwaltung.nach_betriebsstunden_filtern( min_stunden)
            if not wartungen:                                                        
@@ -200,13 +187,17 @@ def wartungs_menue(wartungsverwaltung):
               for wartung in wartungen:                                             
                  print(wartung.to_dict())                                           
 
-        elif auswahl == "6":            
+        elif auswahl == "5":            
              try:                                                                    
                  maschienen_id = input("Maschienen_ID: ")                            
                  ergebnis = wartungsverwaltung.wartung_faellig_pruefen(maschienen_id)
                  print(ergebnis)                                                                                                                      
              except(ValueError,TypeError) as fehler :                                
                  print("Fehler:",fehler)                                             
+
+        elif auswahl == "6": #muss mit try except
+            wartungsuebersicht_menue(wartungsverwaltung)
+
 
         elif auswahl == "0":  
             break          
@@ -216,7 +207,7 @@ def wartungs_menue(wartungsverwaltung):
 
 def maschinen_menue():
     while True:
-        print("\n===== MASCHINENVERWALTUNG =====")
+        print("\n===== Maschinenverwaltung =====")
         print("1. Maschine registrieren")
         print("2. Maschine suchen")
         print("0. Zurück")
@@ -227,6 +218,95 @@ def maschinen_menue():
              print("Ungültige Auswahl")
 
 
+def stoerungs_menue(wartungsverwaltung):
+ while True:                                   
+     print("\n===== Störungsverwaltung =====")
+     print("1. Störung erfassen")         
+     print("2. Letzte 10 Störungen anzeigen")
+     print("3. Störungen einer Maschine anzeigen") 
+     print("4. Nach Störungsart filtern")
+     print("5. Nach Schweregrad filtern") 
+     print("0. Zurück")                        
+     auswahl = input("Auswahl: ").strip()      
+     if auswahl == "0": 
+         break
+     elif auswahl == "1":
+         try:                                             
+              maschinen_id = frage_maschinen_id()            
+              zeitstempel = frage_zeitstempel()              
+              betriebsstunden = frage_zahl("Betriebsstunden")
+              vorfall_typ = input("Störungsart: ")
+              schweregrad = frage_schweregrad() 
+              notizen = input("Technikernotizen: ") 
+
+              stoerung = Wartungsereignis(maschinen_id, zeitstempel,betriebsstunden                          
+                                        , vorfall_typ,schweregrad, notizen,Ereignisart.STOERUNG) 
+              wartungsverwaltung.ereignis_hinzufuegen(stoerung)                                  
+              print("Wartungsereignis erfolgreich hinzugefügt!",stoerung.to_dict())
+         except (ValueError, TypeError) as fehler:                                              
+                    print("Fehler:", fehler)  
+
+     elif auswahl == "2":   # muss mit try except
+         ereignisse =wartungsverwaltung.nach_ereignisart_filtern(Ereignisart.STOERUNG)
+         ereignisse = sorted(ereignisse,key=lambda e:e.zeitstempel,reverse=True)
+         for ereignis in ereignisse[:10]:                                       
+             print(ereignis)
+             print("------------------------------")
+      
+     elif auswahl == "3":
+          maschinen_id = frage_maschinen_id()                                                
+          stoerungen = wartungsverwaltung.ereignisse_nach_maschine_suchen(maschinen_id,Ereignisart.STOERUNG)
+          if not stoerungen:                                                                  
+            print("Keine passenden Störungen gefunden")                                   
+          else:                                                                                      
+             for stoerung in stoerungen:                                                        
+                print(stoerung)  
+
+     elif auswahl == "4":                                                         
+          try:                                                                            
+               stoerungsart = input("Störungsart: ")                                                                          
+               maschinen_id = input("Maschinen-ID (Enter = alle Maschinen): ").strip()              
+               if not maschinen_id:                                                                
+                maschinen_id = None                                                  
+               else:                                                                 
+                  maschinen_id = validierung.pruefe_maschinen_id(maschinen_id)  
+
+               stoerungsart = validierung.pruefe_vorfall(stoerungsart)               
+               ergebnis = wartungsverwaltung.nach_stoerungsart_filtern( stoerungsart,maschinen_id)
+               if not ergebnis:                                          
+                   print("Keine passenden Störungen gefunden")         
+               else:
+                for ereignis in ergebnis:                                                     
+                   print(ereignis)                               
+                   print("------------------------------")                               
+          except (ValueError, TypeError) as fehler:                      
+                  print("Fehler:", fehler) 
+
+    
+     elif auswahl == "5":                                                                                                       
+           try:                                                                                                                    
+             schweregrad = frage_schweregrad()                                                                                     
+             maschinen_id = input("Maschinen-ID (Enter = alle Maschinen): ").strip()                                               
+             if not maschinen_id:                                                                                                  
+               maschinen_id = None                                                                                                 
+             else:                                                                                                                 
+                maschinen_id = validierung.pruefe_maschinen_id( maschinen_id)                                                      
+             ergebnis = wartungsverwaltung.nach_schweregrad_filtern(schweregrad, maschinen_id)                                     
+             if not ergebnis:                                                                                                      
+                print("Keine passenden Schweregrad gefunden")                                                                      
+             else:                                                                                                                 
+                  for ereignis in ergebnis:                                                                                                                          
+                        print(ereignis)                                                                                                                                        
+                        print("------------------------------")                                              
+           except (ValueError, TypeError) as fehler:
+                    print("Fehler:", fehler)  
+
+     else:         
+                print("Ungültige Auswahl")   
+
+
+
+
 
 # Main Funktion 
 def starte_cli(sensorverwaltung , wartungsverwaltung):
@@ -235,14 +315,29 @@ def starte_cli(sensorverwaltung , wartungsverwaltung):
         print("1. Maschinenverwaltung")
         print("2. Sensorverwaltung")
         print("3. Wartungsverwaltung")
+        print("4. Störungsverwaltung")
         print("0. Beenden")
+
+        """
+         #auskommentiert wegen nicht fertige Implementierung
+        print("\n--- Dringende Wartungswarnungen ---")    # erst überfälligen Maschinen danach bald fällige 
+        warnungen = wartungsverwaltung.faellige_wartungen_suchen()
+        for maschinen_id,pruefung in warnungen[:3]:
+            print(f"Maschine {maschinen_id}:"
+                  f"{pruefung['Status']}"
+                  f"({pruefung['Reststunden']}h)")
+         """
+
+
         auswahl = input("Auswahl: ").strip()
         if auswahl == "1":
             maschinen_menue()
         elif auswahl == "2":
-            sensor_menue(sensorverwaltung)
+            sensor_menue(sensorverwaltung,wartungsverwaltung)
         elif auswahl == "3":
             wartungs_menue(wartungsverwaltung)
+        elif auswahl == "4":
+            stoerungs_menue(wartungsverwaltung)    
         elif auswahl == "0":
             print("Programm beendet")
             break
