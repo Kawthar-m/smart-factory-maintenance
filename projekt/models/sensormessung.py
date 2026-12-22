@@ -20,7 +20,19 @@ class Sensormessung:
       self.drehmoment = validierung.pruefe_nicht_negative_zahl(drehmoment,"Drehmoment")  # torque in Nm
                  
       self.werkzeugverschleiss = validierung.pruefe_nicht_negative_zahl(werkzeugverschleiss,"Werkzuegverschleiss") #  tool_wear   in Minuten
-     
+
+   def __str__(self):
+       return (
+           f"\n--- Messung ---\n"
+           f"Maschine: {self.maschinen_id}\n"
+           f"Zeitstempel: {self.zeitstempel:%d.%m.%Y %H:%M}\n"
+           f"Betriebsstunden: {self.betriebsstunden} h\n"
+           f"Lufttemperatur: {self.lufttemperatur} K\n"
+           f"Prozesstemperatur: {self.prozesstemperatur} K\n"
+           f"Drehzahl: {self.drehzahl} U/min\n"
+           f"Drehmoment: {self.drehmoment} Nm\n"
+           f"Werkzeugverschleiß: {self.werkzeugverschleiss} min" )
+
 
    def to_dict(self):
        return {

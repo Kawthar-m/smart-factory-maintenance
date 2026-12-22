@@ -1,6 +1,8 @@
 from models import validierung
 from models.sensormessung import Sensormessung
 from models.wartungsereignis import Wartungsereignis,Schweregrad,Ereignisart
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 # Hilfs Funktionen
 def frage_zahl(name, null_erlaubt=True):
@@ -17,6 +19,9 @@ def frage_zahl(name, null_erlaubt=True):
             except (ValueError, TypeError) as fehler:
                 print("Ungültiger Wert:", fehler)
 
+# Für die normale Neuerfassung nicht mehr benötigt,
+# da der Zeitstempel automatisch mit datetime.now() ermittelt wird.
+# Für historische Datensätze vorerst beibehalten.
 def frage_zeitstempel():
     while True:
         try:
@@ -34,7 +39,7 @@ def frage_maschinen_id():
             print("Fehler:", fehler)
 
 
-# Hilfs Funktionen für Wartungs
+# Hilfs Funktionen für Wartungs/Störungs
 def frage_schweregrad():
     optionen = { 
         "1": Schweregrad.NIEDRIG,
@@ -51,13 +56,30 @@ def frage_schweregrad():
             return optionen[auswahl]
         print("Ungültige Auswahl! Bitte erneut versuchen.")
 
-
+def frage_stoerungsart():
+    optionen = {
+        "1": "Motorschaden",
+        "2": "Überhitzung",
+        "3": "Drehzahlproblem",
+        "4": "Sensordefekt",
+        "5": "Werkzeugverschleiß",
+        "6": "Sonstige Störung"
+    }
+    while True:
+        print("\n===== Störungsart auswählen =====")
+        print(f"1. {optionen['1']:<25} 2. {optionen['2']}")
+        print(f"3. {optionen['3']:<25} 4. {optionen['4']}")
+        print(f"5. {optionen['5']:<25} 6. {optionen['6']}")
+        auswahl = input("Auswahl: ").strip()
+        if auswahl in optionen:
+            return validierung.pruefe_vorfall(optionen[auswahl])
+        print("Ungültige Auswahl! Bitte erneut versuchen.")
 
 # Menüs Funktionen
 def sensor_menue(sensorverwaltung,wartungsverwaltung):
    while True:                                                    
-      print("\n==== Sensorverwaltung ====")                                
-      print("1. Sensormessung erfassen")                                                                      
+      print("\n==== Messungsverwaltung ====")
+      print("1. Neue Messung anlegen")
       print("2. Messungen einer Maschine anzeigen")                                             
       print("3. Nach Betriebsstunden filtern")   
       print("0. Zurück")
@@ -66,8 +88,10 @@ def sensor_menue(sensorverwaltung,wartungsverwaltung):
       if auswahl == "1":
           try:                                                                     
              maschinen_id = frage_maschinen_id()                                                                      
-             # Existenzprüfung für Maschine soll hier eingeführt                   
-             zeitstempel = frage_zeitstempel()                                     
+             # Existenzprüfung für Maschine soll hier eingeführt
+             # Zeitstempel automatisch
+             zeitstempel = datetime.now(ZoneInfo("Europe/Berlin"))
+             # Betriebsstunden vorläufig noch manuell, bis die Berechnung fertig ist
              betriebsstunden = frage_zahl("Betriebsstunde")                        
              lufttemperatur = frage_zahl("Lufttemperatur",null_erlaubt=False)      
              prozesstemperatur = frage_zahl("Prozesstemperatur",null_erlaubt=False)
@@ -91,7 +115,7 @@ def sensor_menue(sensorverwaltung,wartungsverwaltung):
                      print("Keine Messungen vorhanden") 
              else:
                  for messung in messungen:
-                     print(messung.to_dict())
+                     print(messung)
 
       elif auswahl == "3":                                                          
           min_stunden = frage_zahl("Mindestbetriebsstunden")                         
@@ -100,7 +124,7 @@ def sensor_menue(sensorverwaltung,wartungsverwaltung):
               print("Keine passenden Messungen gefunden")                             
           else:                                                                      
              for messung in messungen:                                               
-                print(messung.to_dict())  
+                print(messung)
       elif auswahl == "0":
          break
       
@@ -132,12 +156,10 @@ def wartungsuebersicht_menue(wartungsverwaltung):
             print("Status:", pruefung["Status"])
             print("Reststunden:", pruefung["Reststunden"])
 
-
-
 def wartungs_menue(wartungsverwaltung):
    while True:
         print("\n===== Wartungsverwaltung =====")
-        print("1. Abgeschlossene Wartung erfassen")#
+        print("1. Neue abgeschlossene Wartung anlegen")#
         print("2. Letzte 10 Wartungen anzeigen")#
         print("3. Wartungen einer Maschine suchen")#soll bearbeitet werden
         print("4. Nach Betriebsstunden filtern") #soll bearbeitet werden
@@ -150,7 +172,8 @@ def wartungs_menue(wartungsverwaltung):
         if auswahl == "1":
           try:                                           
             maschinen_id = frage_maschinen_id()          
-            zeitstempel = frage_zeitstempel()            
+            zeitstempel = datetime.now(ZoneInfo("Europe/Berlin"))
+            # Betriebsstunden vorläufig noch manuell, bis die Berechnung fertig ist
             betriebsstunden = frage_zahl("Betriebsstunden")                                       
             notizen = input("Technikernotizen: ") 
                   
@@ -221,7 +244,7 @@ def maschinen_menue():
 def stoerungs_menue(wartungsverwaltung):
  while True:                                   
      print("\n===== Störungsverwaltung =====")
-     print("1. Störung erfassen")         
+     print("1. Neue Störung anlegen")
      print("2. Letzte 10 Störungen anzeigen")
      print("3. Störungen einer Maschine anzeigen") 
      print("4. Nach Störungsart filtern")
@@ -233,16 +256,19 @@ def stoerungs_menue(wartungsverwaltung):
      elif auswahl == "1":
          try:                                             
               maschinen_id = frage_maschinen_id()            
-              zeitstempel = frage_zeitstempel()              
+              zeitstempel = datetime.now(ZoneInfo("Europe/Berlin"))
+              # Betriebsstunden vorläufig noch manuell, bis die Berechnung fertig ist
               betriebsstunden = frage_zahl("Betriebsstunden")
-              vorfall_typ = input("Störungsart: ")
+              vorfall_typ = frage_stoerungsart()
               schweregrad = frage_schweregrad() 
               notizen = input("Technikernotizen: ") 
 
               stoerung = Wartungsereignis(maschinen_id, zeitstempel,betriebsstunden                          
                                         , vorfall_typ,schweregrad, notizen,Ereignisart.STOERUNG) 
               wartungsverwaltung.ereignis_hinzufuegen(stoerung)                                  
-              print("Wartungsereignis erfolgreich hinzugefügt!",stoerung.to_dict())
+              print("Störung erfolgreich hinzugefügt!")
+              print(stoerung)
+
          except (ValueError, TypeError) as fehler:                                              
                     print("Fehler:", fehler)  
 
@@ -264,7 +290,7 @@ def stoerungs_menue(wartungsverwaltung):
 
      elif auswahl == "4":                                                         
           try:                                                                            
-               stoerungsart = input("Störungsart: ")                                                                          
+               stoerungsart = frage_stoerungsart()
                maschinen_id = input("Maschinen-ID (Enter = alle Maschinen): ").strip()              
                if not maschinen_id:                                                                
                 maschinen_id = None                                                  

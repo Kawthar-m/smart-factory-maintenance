@@ -50,18 +50,20 @@ class Wartungsereignis:
             raise TypeError("Ungültige Ereignisart")
         return ereignisart
 
-
     def __str__(self):
-      text = ( f"Maschine: {self.maschinen_id}\n"
-        f"Datum: {self.zeitstempel}\n"
-        f"Ereignis: {self.ereignisart.value}\n"
-        f"Vorfall: {self.vorfall_typ}\n"
-        f"Betriebsstunden: {self.betriebsstunden}\n")
-
-      if self.ereignisart == Ereignisart.STOERUNG:
-        text += f"Schweregrad: {self.schweregrad.value}\n"
-      text += f"Techniker-Notizen: {self.techniker_notizen}"
-      return text 
+        if self.ereignisart == Ereignisart.WARTUNG:
+            titel = "Abgeschlossene Wartung"
+        else:
+            titel = "Störung"
+        ausgabe = (f"\n--- {titel} ---\n"
+            f"Maschine: {self.maschinen_id}\n"
+            f"Zeitstempel: {self.zeitstempel:%d.%m.%Y %H:%M}\n"
+            f"Betriebsstunden: {self.betriebsstunden} h\n"
+            f"Vorfalltyp: {self.vorfall_typ}\n" )
+        if self.ereignisart == Ereignisart.STOERUNG:
+            ausgabe += f"Schweregrad: {self.schweregrad.name.capitalize()}\n"
+        ausgabe += f"Technikernotizen: {self.techniker_notizen}"
+        return ausgabe
     
     def to_dict(self):
         return{
@@ -69,9 +71,7 @@ class Wartungsereignis:
         "zeitstempel":self.zeitstempel.isoformat() ,          
         "betriebsstunden":self.betriebsstunden ,   
         "vorfall_typ":self.vorfall_typ,       
-        "schweregrad":(self.schweregrad.value 
-                       if self.schweregrad.value is not None
-                       else None) ,          
+        "schweregrad":(self.schweregrad.value if self.schweregrad.value is not None else None) ,
         "techniker_notizen":self.techniker_notizen,
         "ereignisart":self.ereignisart.value
         }

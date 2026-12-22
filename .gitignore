@@ -19,3 +19,4 @@ machines.json
 *.db
 .vscode/
 /textfile.txt
+.idea/
